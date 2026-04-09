@@ -11,8 +11,11 @@ Test:
 import os
 import shutil
 
+from PyInstaller.utils.hooks import collect_data_files
+
 block_cipher = None
 SCRIPT_PATH = os.path.abspath("apk_tool.py")
+CUSTOMTKINTER_DATAS = collect_data_files("customtkinter")
 
 
 def _find_adb_dir():
@@ -60,8 +63,8 @@ a = Analysis(
     [SCRIPT_PATH],
     pathex=[],
     binaries=_adb_binaries,
-    datas=[],
-    hiddenimports=[],
+    datas=CUSTOMTKINTER_DATAS,
+    hiddenimports=["customtkinter"],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

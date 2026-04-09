@@ -78,6 +78,28 @@ def list_devices() -> list[str]:
     return devices
 
 
+def list_user_packages(serial: str) -> list[str]:
+    """Return third-party package names from `pm list packages -3`."""
+    adb = find_adb()
+    result = run([adb, "-s", serial, "shell", "pm", "list", "packages", "-3"])
+    stdout = result.stdout.strip()
+    stderr = result.stderr.strip()
+
+    if result.returncode != 0:
+        message = stderr or stdout or "pm list packages failed"
+        raise SystemExit(f"ERROR: failed to list user packages on {serial}: {message}")
+
+    packages: list[str] = []
+    for line in stdout.splitlines():
+        text = line.strip()
+        if not text.startswith("package:"):
+            continue
+        package = text.split("package:", 1)[1].strip()
+        if package:
+            packages.append(package)
+    return sorted(packages)
+
+
 def resolve_install_devices(device: str | None) -> list[str]:
     """Resolve one or many target devices for install mode."""
     if not device:
@@ -394,10 +416,31 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
+def cli_main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     return args.func(args)
+
+
+def launch_gui() -> int:
+    try:
+        from apk_tool_gui import main as gui_main
+    except ImportError as exc:
+        raise SystemExit(f"ERROR: GUI entrypoint unavailable: {exc}") from exc
+
+    result = gui_main()
+    if isinstance(result, int):
+        return result
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    if argv is None:
+        argv = sys.argv[1:]
+
+    if argv:
+        return cli_main(argv)
+    return launch_gui()
 
 
 if __name__ == "__main__":
