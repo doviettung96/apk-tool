@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "server",
+  "dolt_database": "apktool",
+  "project_id": "ee3fec1f-c438-44e2-a301-ae5681da2023"
+}
