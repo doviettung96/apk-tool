@@ -7,3 +7,8 @@
 .dolt/
 *.db
 .beads-credential-key
+.codex/
+.claude/
+.harbor/
+.mcp.json
+harbor.yml
